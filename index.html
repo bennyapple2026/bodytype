@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>中醫體質調養｜九型體質檢測＋調養指南</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f5f3ef;
+            font-family: 'Segoe UI', 'Noto Sans TC', '微軟正黑體', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            color: #2c3a2b; line-height: 1.5; padding: 1.5rem;
+        }
+        .container {
+            max-width: 1280px; margin: 0 auto; background: white;
+            border-radius: 2rem; box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            overflow: hidden; padding: 1.5rem 2rem 2.5rem;
+        }
+        h1 { font-size: 1.8rem; border-left: 7px solid #8b5a2b; padding-left: 1rem; margin-bottom: 0.5rem; color: #3b2a1f; }
+        .sub { color: #6f5b42; margin-bottom: 2rem; font-size: 1rem; border-bottom: 1px solid #e2dcd2; padding-bottom: 0.75rem; }
+        .quiz-section {
+            background: #fefaf5; border-radius: 1.5rem; padding: 1.5rem;
+            margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid #ece4d8;
+        }
+        .instruction {
+            font-size: 0.9rem; color: #6f5b42; margin-bottom: 1.2rem;
+            background: #fff8ee; padding: 0.8rem 1rem; border-radius: 0.8rem;
+            border-left: 4px solid #b8863b;
+        }
+        .question-grid {
+            display: flex; flex-direction: column; gap: 1rem;
+            max-height: 65vh; overflow-y: auto; padding-right: 0.5rem;
+        }
+        .q-item { background: white; border-radius: 1rem; padding: 0.8rem 1rem; border: 1px solid #e9dfd3; }
+        .q-text { font-weight: 600; margin-bottom: 0.6rem; font-size: 0.95rem; }
+        .rev-mark { color: #b8863b; font-weight: bold; }
+        .options { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+        .options label {
+            display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem;
+            background: #f8f3ec; padding: 0.25rem 0.7rem; border-radius: 2rem; cursor: pointer;
+        }
+        button {
+            background: #8b5a2b; color: white; border: none; padding: 0.75rem 1.8rem;
+            font-size: 1rem; border-radius: 2rem; font-weight: bold; cursor: pointer;
+            transition: 0.2s; margin-top: 1.2rem; box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        button:hover { background: #6f451f; transform: scale(0.98); }
+        .result-area {
+            background: #eef3e6; border-radius: 1.5rem; padding: 1.2rem 1.8rem;
+            margin: 1rem 0 2rem 0; display: none; border-left: 7px solid #9b6a3c;
+        }
+        .result-badge { font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .result-main p { margin-bottom: 0.4rem; }
+        .score-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        .score-table th, .score-table td { border: 1px solid #e2dcd2; padding: 0.5rem 0.75rem; text-align: center; }
+        .score-table th { background: #f0eae2; color: #4e3622; }
+        .score-table tr.highlight { background: #fff4e0; font-weight: bold; }
+        .note { font-size: 0.8rem; color: #6f5b42; margin-top: 0.6rem; }
+        .tab-section { margin-top: 2rem; display: none; }
+        .tab-buttons {
+            display: flex; flex-wrap: wrap; gap: 0.6rem;
+            border-bottom: 2px solid #e2dcd2; margin-bottom: 1.5rem; padding-bottom: 0.5rem;
+        }
+        .tab-btn {
+            background: #f0eae2; border: none; padding: 0.6rem 1.2rem; border-radius: 2rem;
+            font-weight: 600; color: #5e4a32; cursor: pointer; transition: 0.2s;
+            margin: 0; font-size: 0.9rem;
+        }
+        .tab-btn.active { background: #8b5a2b; color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .tab-content { display: none; animation: fade 0.25s ease; }
+        .tab-content.active-content { display: block; }
+        @keyframes fade { from { opacity: 0; transform: translateY(5px);} to { opacity: 1; transform: translateY(0);} }
+        .advice-card {
+            background: #ffffff; border-radius: 1.5rem; border: 1px solid #e5d9cd;
+            padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .advice-card h3 {
+            font-size: 1.5rem; margin-bottom: 1rem; color: #4e3622;
+            border-left: 5px solid #b8863b; padding-left: 0.8rem;
+        }
+        .advice-card h4 { font-size: 1.1rem; margin: 1rem 0 0.5rem; color: #8b5a2b; }
+        .advice-card p, .advice-card li { margin-bottom: 0.6rem; }
+        ul { padding-left: 1.4rem; }
+        .food-detail-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0; }
+        .food-cat { background: #fef6e8; border-radius: 1rem; padding: 0.5rem 1rem; flex: 1 1 200px; }
+        .acupoint-item { background: #faf6ef; border-radius: 1rem; padding: 0.8rem; margin-bottom: 0.8rem; }
+        @media (max-width: 720px) {
+            body { padding: 0.8rem; }
+            .container { padding: 1rem; }
+            .tab-btn { padding: 0.4rem 1rem; font-size: 0.8rem; }
+        }
+        footer { text-align: center; margin-top: 2rem; font-size: 0.75rem; color: #9f8b72; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🌿 中醫九型體質 · 專屬調養</h1>
+    <div class="sub">｜九種體質判定＋兼夾體質｜調養指南</div>
+
+    <div class="quiz-section">
+        <h3>📋 中醫體質量表</h3>
+        <div class="instruction">
+            <strong>填寫說明：</strong>請根據<strong>近一周</strong>的體驗和感覺回答。每題按 <strong>1分＝沒有、2分＝很少、3分＝有時、4分＝經常、5分＝總是</strong> 
+        </div>
+        <div id="questionsContainer" class="question-grid"></div>
+        <div style="display:flex; justify-content:center;">
+            <button id="submitBtn">🔍 辨識我的體質</button>
+        </div>
+    </div>
+
+    <div id="resultArea" class="result-area"></div>
+
+    <div id="tabPanel" class="tab-section" style="display: none;">
+        <div class="tab-buttons" id="tabButtons"></div>
+        <div id="tabContents"></div>
+    </div>
+    <footer>※ 依據《中醫體質分類與判定》ZYYXH/T 157—2009 標準。體質分析只供日常調養參考，不能代替診斷和治療；重大不適請諮詢註冊中醫師。</footer>
+</div>
+
+<script>
+    // ===================== 一、九組標準量表（66題次） =====================
+    const constitutionGroups = [
+        {
+            name: "平和質", icon: "☯️",
+            items: [
+                { text: "您精力充沛嗎？", reverse: false },
+                { text: "您容易疲乏嗎？", reverse: true },
+                { text: "您說話聲音低弱無力嗎？", reverse: true },
+                { text: "您感到悶悶不樂、情緒低沉嗎？", reverse: true },
+                { text: "您比一般人耐受不了寒冷（冬天的寒冷，夏天的冷空調、電扇等）嗎？", reverse: true },
+                { text: "您能適應外界自然和社會環境的變化嗎？", reverse: false },
+                { text: "您容易失眠嗎？", reverse: true },
+                { text: "您容易忘事（健忘）嗎？", reverse: true }
+            ]
+        },
+        {
+            name: "氣虛質", icon: "💨",
+            items: [
+                { text: "您容易疲乏嗎？", reverse: false },
+                { text: "您容易氣短（呼吸短促，接不上氣）嗎？", reverse: false },
+                { text: "您容易心慌嗎？", reverse: false },
+                { text: "您容易頭暈或站起時暈眩嗎？", reverse: false },
+                { text: "您比別人容易患感冒嗎？", reverse: false },
+                { text: "您喜歡安靜、懶得說話嗎？", reverse: false },
+                { text: "您說話聲音低弱無力嗎？", reverse: false },
+                { text: "您活動量稍大就容易出虛汗嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "陽虛質", icon: "❄️",
+            items: [
+                { text: "您手腳發涼嗎？", reverse: false },
+                { text: "您胃脘部、背部或腰膝部怕冷嗎？", reverse: false },
+                { text: "您感到怕冷、衣服比別人穿得多嗎？", reverse: false },
+                { text: "您比一般人耐受不了寒冷（冬天的寒冷或夏天的冷空調、電扇等）嗎？", reverse: false },
+                { text: "您吃（喝）涼的東西會感到不舒服或怕吃（喝）涼的東西嗎？", reverse: false },
+                { text: "您受涼或吃（喝）涼的東西後，容易腹瀉（拉肚子）嗎？", reverse: false },
+                { text: "您夜間上廁所次數多嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "陰虛質", icon: "🔥",
+            items: [
+                { text: "您感到手心腳心發熱嗎？", reverse: false },
+                { text: "您感覺身體、臉上發熱嗎？", reverse: false },
+                { text: "您皮膚或口唇乾嗎？", reverse: false },
+                { text: "您口唇的顏色比一般人紅嗎？", reverse: false },
+                { text: "您容易便秘或大便乾燥嗎？", reverse: false },
+                { text: "您面部兩顴潮紅或偏紅嗎？", reverse: false },
+                { text: "您感到眼睛乾澀嗎？", reverse: false },
+                { text: "您感到口乾咽燥、總想喝水嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "痰濕質", icon: "💧",
+            items: [
+                { text: "您感到胸悶或腹部脹滿嗎？", reverse: false },
+                { text: "您感到身體沉重不輕鬆或不爽快嗎？", reverse: false },
+                { text: "您腹部肥滿鬆軟嗎？", reverse: false },
+                { text: "您額頭部油脂分泌過多嗎？", reverse: false },
+                { text: "您上眼瞼比別人腫（輕微隆起）嗎？", reverse: false },
+                { text: "您嘴裡有黏黏的感覺嗎？", reverse: false },
+                { text: "您平時痰多，咽喉部總感覺有痰堵着嗎？", reverse: false },
+                { text: "您大便黏滯不爽、有解不盡的感覺嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "濕熱質", icon: "🌡️",
+            items: [
+                { text: "您面部或鼻部有油膩感或者油亮發光嗎？", reverse: false },
+                { text: "您容易生痤瘡或瘡癤嗎？", reverse: false },
+                { text: "您感到口苦或嘴裡有異味嗎？", reverse: false },
+                { text: "您大便黏滯不爽、有解不盡的感覺嗎？", reverse: false },
+                { text: "您小便時尿道有發熱感、尿色濃（深）嗎？", reverse: false },
+                { text: "您女性白帶顏色黃（男性陰囊部位潮濕）嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "血瘀質", icon: "🩸",
+            items: [
+                { text: "您的皮膚在不知不覺中會出現青紫瘀斑（皮下出血）嗎？", reverse: false },
+                { text: "您兩顴部有細微紅絲嗎？", reverse: false },
+                { text: "您身體上有哪裡疼痛嗎？", reverse: false },
+                { text: "您面色晦暗或容易出現褐斑嗎？", reverse: false },
+                { text: "您容易有黑眼圈嗎？", reverse: false },
+                { text: "您容易忘事（健忘）嗎？", reverse: false },
+                { text: "您口唇顏色偏暗或發紫嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "氣鬱質", icon: "😔",
+            items: [
+                { text: "您感到悶悶不樂、情緒低沉嗎？", reverse: false },
+                { text: "您容易精神緊張、焦慮不安嗎？", reverse: false },
+                { text: "您多愁善感、感情脆弱嗎？", reverse: false },
+                { text: "您容易感到害怕或受到驚嚇嗎？", reverse: false },
+                { text: "您脅肋部或乳房脹痛嗎？", reverse: false },
+                { text: "您無緣無故嘆氣嗎？", reverse: false },
+                { text: "您咽喉部有異物感，且吐之不出、咽之不下嗎？", reverse: false }
+            ]
+        },
+        {
+            name: "特稟質", icon: "🤧",
+            items: [
+                { text: "您沒有感冒時也會打噴嚏嗎？", reverse: false },
+                { text: "您沒有感冒時也會鼻塞、流鼻涕嗎？", reverse: false },
+                { text: "您有因季節變化、溫度變化或異味等原因而咳喘的現象嗎？", reverse: false },
+                { text: "您容易過敏（對藥物、食物、氣味、花粉，或在季節交替、氣候變化時）嗎？", reverse: false },
+                { text: "您的皮膚容易起蕁麻疹（風團、風疹塊、風疙瘩）嗎？", reverse: false },
+                { text: "您的皮膚因過敏出現過紫癜（紫紅色瘀點、瘀斑）嗎？", reverse: false },
+                { text: "您的皮膚一抓就紅，並出現抓痕嗎？", reverse: false }
+            ]
+        }
+    ];
+
+    // ===================== 二、重複題合併（同一答案計入多種體質） =====================
+    function getUid(text) {
+        if (text.includes('容易疲乏')) return 'fatigue';
+        if (text.includes('聲音低弱無力')) return 'voice';
+        if (text.includes('悶悶不樂、情緒低沉')) return 'depressed';
+        if (text.includes('耐受不了寒冷')) return 'cold';
+        if (text.includes('容易忘事')) return 'forgetful';
+        if (text.includes('大便黏滯不爽')) return 'sticky';
+        return null;
+    }
+
+    const uniqueQuestions = [];
+    const uniqueMap = new Map();
+    let flatIndexCounter = 0;
+    constitutionGroups.forEach(group => {
+        group.items.forEach(item => {
+            item.flatIndex = flatIndexCounter++;
+            const uid = getUid(item.text);
+            const key = uid || ('u' + item.flatIndex);
+            item.uid = key;
+            if (!uniqueMap.has(key)) {
+                const u = { key, text: item.text, refs: [], index: uniqueQuestions.length };
+                uniqueMap.set(key, u);
+                uniqueQuestions.push(u);
+            }
+            uniqueMap.get(key).refs.push({ group: group.name, reverse: item.reverse });
+        });
+    });
+    uniqueQuestions.forEach(u => {
+        u.allReverse = u.refs.length > 0 && u.refs.every(r => r.reverse);
+        u.anyReverse = u.refs.some(r => r.reverse);
+    });
+    const TOTAL_UNIQUE = uniqueQuestions.length; // 60
+    const BIASED_NAMES = constitutionGroups.filter(g => g.name !== "平和質").map(g => g.name);
+    const ORDER = constitutionGroups.map(g => g.name);
+
+    // ===================== 三、渲染問卷（不顯示體質分組，重複題只顯示一次） =====================
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        const labels = ["沒有", "很少", "有時", "經常", "總是"];
+        uniqueQuestions.forEach((u, idx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'q-item';
+            const optionsHtml = [1,2,3,4,5].map(v =>
+                `<label><input type="radio" name="q${idx}" value="${v}"> ${v}分 ${labels[v-1]}</label>`
+            ).join('');
+            // 只有所有引用都逆向（如獨立逆向題）才標 *
+            const star = u.allReverse ? ' <span class="rev-mark">*</span>' : '';
+            itemDiv.innerHTML = `<div class="q-text">${idx + 1}. ${u.text}${star}</div><div class="options">${optionsHtml}</div>`;
+            container.appendChild(itemDiv);
+        });
+    }
+
+    // ===================== 四、讀取答案 =====================
+    function getAnswers() {
+        const answers = new Array(TOTAL_UNIQUE).fill(null);
+        for (let i = 0; i < TOTAL_UNIQUE; i++) {
+            const radios = document.getElementsByName(`q${i}`);
+            for (const r of radios) {
+                if (r.checked) { answers[i] = parseInt(r.value); break; }
+            }
+        }
+        if (answers.some(a => a === null)) {
+            alert("請完成全部 " + TOTAL_UNIQUE + " 題後再辨識體質～");
+            return null;
+        }
+        return answers;
+    }
+
+    // ===================== 五、計分與判定（王琦標準） =====================
+    function scoreAll(answers) {
+        const scores = {}, raw = {}, judgments = {};
+        for (const group of constitutionGroups) {
+            let sum = 0;
+            for (const item of group.items) {
+                const u = uniqueMap.get(item.uid);
+                let v = answers[u.index];
+                if (item.reverse) v = 6 - v; // 依該體質的逆向規則換算
+                sum += v;
+            }
+            raw[group.name] = sum;
+            scores[group.name] = Math.round(((sum - group.items.length) / (group.items.length * 4)) * 100);
+        }
+        let pingheJudgment;
+        if (scores["平和質"] >= 60 && BIASED_NAMES.every(n => scores[n] < 30)) {
+            pingheJudgment = "是";
+        } else if (scores["平和質"] >= 60 && BIASED_NAMES.every(n => scores[n] < 40)) {
+            pingheJudgment = "基本是";
+        } else {
+            pingheJudgment = "否";
+        }
+        judgments["平和質"] = pingheJudgment;
+        for (const n of BIASED_NAMES) {
+            judgments[n] = scores[n] >= 40 ? "是" : scores[n] >= 30 ? "傾向是" : "否";
+        }
+        const biasedHigh = BIASED_NAMES.filter(n => scores[n] >= 40);
+        let mainTypes = [];
+        if (biasedHigh.length > 0) {
+            const maxScore = Math.max(...biasedHigh.map(n => scores[n]));
+            mainTypes = biasedHigh.filter(n => scores[n] === maxScore);
+        } else if (pingheJudgment === "是" || pingheJudgment === "基本是") {
+            mainTypes = ["平和質"];
+        }
+        const concurrent = biasedHigh.filter(n => !mainTypes.includes(n));
+        const tendencies = BIASED_NAMES.filter(n => scores[n] >= 30 && scores[n] < 40);
+        return { scores, raw, judgments, mainTypes, concurrent, tendencies };
+    }
+
+    // ===================== 六、顯示結果 =====================
+    function renderResult(result) {
+        const { scores, raw, judgments, mainTypes, concurrent, tendencies } = result;
+        const resultArea = document.getElementById('resultArea');
+        resultArea.style.display = 'block';
+
+        let mainHtml;
+        if (mainTypes.length === 0) {
+            mainHtml = '無明確主要體質（各偏頗體質均未達40分，且平和質判定非「是」或「基本是」）';
+        } else {
+            mainHtml = mainTypes.map(t => `${t}（${scores[t]}分）`).join('、');
+            if (mainTypes.length > 1) mainHtml += ' <span style="color:#8b5a2b;">（同分並列）</span>';
+        }
+        const concurrentHtml = concurrent.length > 0
+            ? concurrent.map(t => `${t}（${scores[t]}分）`).join('、') : '無';
+        const tendenciesHtml = tendencies.length > 0
+            ? tendencies.map(t => `${t}（${scores[t]}分）`).join('、') : '無';
+
+        let tableRows = '';
+        for (const name of ORDER) {
+            const isMain = mainTypes.includes(name);
+            tableRows += `<tr class="${isMain ? 'highlight' : ''}">
+                <td>${name}</td>
+                <td>${raw[name]}</td>
+                <td>${scores[name]}</td>
+                <td>${judgments[name]}</td>
+            </tr>`;
+        }
+
+        resultArea.innerHTML = `
+            <div class="result-badge">🌿 您的體質分析結果</div>
+            <div class="result-main">
+                <p><strong>主要體質：</strong>${mainHtml}</p>
+                <p><strong>兼夾體質（≥40分）：</strong>${concurrentHtml}</p>
+                <p><strong>傾向體質（30–39分）：</strong>${tendenciesHtml}</p>
+            </div>
+            <table class="score-table">
+                <thead><tr><th>體質</th><th>原始分</th><th>轉化分</th><th>判定</th></tr></thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+            <p class="note">※ 本問卷共60題（原66題次，重複題已合併，同一答案同時計入相關體質）。轉化分公式：[(原始分－題目數)÷(題目數×4)]×100，四捨五入至整數。標「*」題目已逆向計分。體質分析只供日常調養參考，不能代替診斷和治療。</p>
+        `;
+    }
+
+    // ===================== 七、調養資料 =====================
+    function getRichAdvice(constitution) {
+        const lib = {};
+        lib["平和質"] = {
+            diet: { good:"小米、山藥、南瓜、玉米、紅棗、枸杞、黑木耳、豆腐、雞肉、秋葵、蘋果", avoid:"冰品、燒烤、過量麻辣、醃漬物", breakfast:"山藥枸杞小米粥＋水煮蛋＋清炒小油菜", lunch:"清蒸鱸魚＋百合炒蘆筍＋五穀飯", dinner:"豆腐海帶芽湯＋香菇炒高麗菜＋地瓜飯", snacks:"優格、少量堅果" },
+            exercise: { principle:"每日30分鐘有氧，維持氣血平衡", chinese:"八段錦全套、太極拳24式", western:"北歐式健走、游泳、慢跑、瑜伽", detail:"每週5次，強度維持微出汗，避免過勞" },
+            emotion:"多接觸大自然、欣賞藝術展覽、練習正念呼吸，每日靜坐10分鐘；保持社交愉快，凡事中庸不極端。",
+            routine:"晚上10:30入睡，早上6:30起床；午間小憩15-20分鐘；定時量化三餐，飯後散步15分鐘。",
+            soup:{ name:"四君子山藥安神湯", recipe:"黨參15g、白朮12g、茯苓15g、炙甘草6g、鮮山藥100g，排骨300g燉煮1.5小時。", effect:"益氣健脾，鞏固平和，提升適應力。" },
+            acupoints:[
+                { name:"足三里", location:"小腿外側，犢鼻下3寸，脛骨前脊外一橫指", method:"拇指按壓揉動，每次3分鐘，早晚各一次" },
+                { name:"關元穴", location:"臍下3寸（四橫指）", method:"掌心順時針摩動或按揉，每次5分鐘，溫和施力" }
+            ],
+            therapies:"針灸保健、艾灸足三里、耳穴貼壓"
+        };
+        lib["氣虛質"] = {
+            diet: { good:"黃耆、黨參、山藥、白扁豆、紅棗、牛肉、雞肉、蓮子、人參鬚", avoid:"生冷瓜果、冰飲、白蘿蔔過量、難消化糯米", breakfast:"黃耆黨參粥+蒸紅棗+一顆荷包蛋", lunch:"山藥燉雞湯＋清炒皇帝豆＋胚芽米飯", dinner:"蓮子排骨湯＋香菇炒青江菜＋地瓜粥" },
+            exercise: { principle:"低強度慢運動，勿大汗耗氣", chinese:"太極拳、八段錦(緩慢版)", western:"散步、皮拉提斯、氣功瑜伽", detail:"每次20-30分鐘，避免劇烈運動，運動後補充溫水。" },
+            emotion:"多聽振奮音樂（宮調音樂），結交樂觀朋友，避免過度思慮，練習寫感恩日記。",
+            routine:"中午小憩30分鐘，晚上11點前睡，避免熬夜；早上可以曬太陽10分鐘提昇陽氣。",
+            soup:{ name:"黃耆黨參補氣湯", recipe:"黃耆20g、黨參15g、白朮10g、紅棗8顆、雞腿1隻，加水2000ml燉1.5小時。", effect:"補中益氣，改善疲乏氣短。" },
+            acupoints:[
+                { name:"氣海穴", location:"臍下1.5寸", method:"食指中指按揉或艾灸，每日按揉5分鐘" },
+                { name:"足三里", location:"膝眼下三寸，脛骨旁開一橫指", method:"拇指按壓至酸脹感，每穴3分鐘" }
+            ],
+            therapies:"艾灸療法、補中益氣湯加減、針刺調理"
+        };
+        lib["陽虛質"] = {
+            diet: { good:"韭菜、生薑、羊肉、核桃、肉桂、蝦、龍眼、茴香、紫米", avoid:"冰品、西瓜、苦瓜、冷飲、生菜", breakfast:"生薑紅糖水＋全麥饅頭＋韭菜炒蛋", lunch:"當歸生薑羊肉湯＋麻油川七＋紫米飯", dinner:"茴香炒豆乾＋栗子雞湯＋山藥粥" },
+            exercise: { principle:"日出後運動，曬背助陽", chinese:"五禽戲(熊戲、鹿戲)、站樁", western:"快走、慢跑、有氧舞蹈低衝擊", detail:"每週4-5次，每次30分鐘，注意保暖。" },
+            emotion:"多參與社交，保持陽光心態，避免抑鬱孤獨，可養寵物增添溫暖。",
+            routine:"早睡晚起（晚上10點入睡，早上7點起床），睡前熱水泡腳20分鐘。",
+            soup:{ name:"當歸生薑羊肉湯", recipe:"當歸15g、生薑30g、羊肉500g，燉2小時加鹽。", effect:"溫腎助陽，散寒止痛。" },
+            acupoints:[
+                { name:"命門穴", location:"腰部後正中線，第二腰椎棘突下凹陷處", method:"掌心搓熱按揉或艾灸10分鐘" },
+                { name:"關元穴", location:"臍下3寸", method:"艾灸或拇指按壓5分鐘" }
+            ],
+            therapies:"督脈灸、溫針灸、金匱腎氣丸"
+        };
+        lib["陰虛質"] = {
+            diet: { good:"百合、銀耳、黑芝麻、枸杞、鴨肉、桑葚、梨、山藥、白木耳", avoid:"油炸、燒烤、辣椒、生薑、羊肉", breakfast:"百合銀耳羹＋水梨切片", lunch:"沙參麥冬燉鴨＋清炒山藥＋糙米飯", dinner:"枸杞山藥粥＋涼拌黑木耳＋蒸蛋" },
+            exercise: { principle:"溫和運動，避免夜間過量流汗", chinese:"六字訣『呬』字功、太極", western:"陰瑜伽、游泳", detail:"每週3-5次，心率平穩，運動後補充電解質水。" },
+            emotion:"靜養靜坐，避免急躁，聆聽古琴或豎琴音樂，練習書法沉澱心緒。",
+            routine:"晚上11點前入睡，睡足7-8小時，中午可小憩，保持室內濕度。",
+            soup:{ name:"生地麥冬潤燥湯", recipe:"生地20g、麥冬15g、玄參10g、百合15g，瘦肉200g煲1.5小時。", effect:"滋陰清熱，潤肺生津。" },
+            acupoints:[
+                { name:"太溪穴", location:"內踝尖與跟腱之間的凹陷中", method:"拇指按壓5分鐘，輕柔酸脹" },
+                { name:"三陰交", location:"內踝尖上3寸，脛骨後緣", method:"按揉3-5分鐘" }
+            ],
+            therapies:"針刺太溪、六味地黃丸、耳穴壓豆"
+        };
+        lib["痰濕質"] = {
+            diet: { good:"薏仁、陳皮、冬瓜、赤小豆、荷葉、海帶、白蘿蔔、玉米鬚", avoid:"甜點、肥肉、糯米、奶茶、酒", breakfast:"薏仁赤小豆粥＋陳皮茶", lunch:"冬瓜薏米排骨湯＋清炒荷蘭豆＋糙米飯", dinner:"荷葉蒸雞＋涼拌海帶絲＋小米粥" },
+            exercise: { principle:"出汗運動，促進排濕", chinese:"五禽戲(熊運)、八段錦", western:"慢跑、飛輪、高強度間歇", detail:"每週5次，至少30分鐘微汗，夏日多活動。" },
+            emotion:"多到戶外登山、露營，保持積極行動力，避免久坐潮濕環境。",
+            routine:"不睡懶覺，起床後喝溫薑水，規律排便，保持居住空間乾爽通風。",
+            soup:{ name:"陳皮茯苓薏米祛濕湯", recipe:"陳皮10g、茯苓20g、薏米30g、白扁豆15g，瘦肉200g煲1小時。", effect:"健脾燥濕，化痰消脂。" },
+            acupoints:[
+                { name:"豐隆穴", location:"小腿外側，外踝尖上8寸", method:"拇指用力按揉或敲打5分鐘" },
+                { name:"陰陵泉", location:"小腿內側，脛骨內側髁後下方凹陷", method:"點按揉3分鐘" }
+            ],
+            therapies:"拔罐療法、艾灸中脘、平胃散"
+        };
+        lib["濕熱質"] = {
+            diet: { good:"綠豆、苦瓜、薏米、冬瓜、絲瓜、芹菜、莧菜", avoid:"燒烤、辣椒、烈酒、炸雞、龍眼", breakfast:"綠豆薏米粥＋燙秋葵", lunch:"苦瓜炒蛋＋清炒莧菜＋糙米飯", dinner:"冬瓜海帶湯＋涼拌小黃瓜＋薏仁飯" },
+            exercise: { principle:"中高強度流汗運動", chinese:"八段錦(調理脾胃需單舉)", western:"游泳、羽毛球、拳擊有氧", detail:"一週4-6次，運動後補充水分，流汗後擦乾避免濕疹。" },
+            emotion:"培養耐心，練習冥想減少煩躁，多參加清涼放鬆的活動，如溯溪。",
+            routine:"不熬夜，忌菸酒，維持室內乾爽，睡床避免潮濕。",
+            soup:{ name:"茵陳赤小豆瘦肉湯", recipe:"茵陳15g、赤小豆30g、薏米20g、瘦肉250g煲1.5小時。", effect:"清利濕熱，改善口苦。" },
+            acupoints:[
+                { name:"曲池穴", location:"屈肘，肘橫紋外側端", method:"拇指按壓3-5分鐘" },
+                { name:"大椎穴", location:"第七頸椎棘突下凹陷", method:"刮痧或按揉2分鐘" }
+            ],
+            therapies:"拔罐、刺絡放血、龍膽瀉肝湯"
+        };
+        lib["血瘀質"] = {
+            diet: { good:"山楂、黑木耳、玫瑰花、丹參、當歸、川芎、紅糖、紫葡萄", avoid:"寒涼冰品、肥肉、反式脂肪", breakfast:"山楂紅糖水＋全麥吐司", lunch:"當歸川芎燉烏雞＋蒜蓉西蘭花", dinner:"木耳炒山藥＋丹參紅棗茶" },
+            exercise: { principle:"活血運動，增加血循", chinese:"太極拳、八段錦(左右開弓)", western:"韻律舞、跳繩、慢跑", detail:"每日30-40分鐘，最佳為晨間，保持愉悅節奏。" },
+            emotion:"多與人群歡笑，參加舞蹈社團，避免鬱悶，練習畫畫表達情緒。",
+            routine:"睡前泡腳（加艾葉或生薑），早睡早起，可做全身拍打操。",
+            soup:{ name:"田七丹參活血湯", recipe:"田七粉5g(後下)、丹參15g、川芎10g、雞腿1隻燉1.5小時。", effect:"活血化瘀，通絡止痛。" },
+            acupoints:[
+                { name:"血海穴", location:"膝蓋內側端上2寸", method:"拇指按揉，每次3-5分鐘" },
+                { name:"膈俞穴", location:"背部第七胸椎棘突下，旁開1.5寸", method:"按摩棒按揉3分鐘" }
+            ],
+            therapies:"針灸刺血、血府逐瘀湯、刮痧"
+        };
+        lib["氣鬱質"] = {
+            diet: { good:"玫瑰花、佛手、薄荷、陳皮、洋蔥、小麥、金桔、百合", avoid:"收斂酸澀(烏梅過量)、油膩", breakfast:"玫瑰花茶＋小米饅頭＋炒洋蔥", lunch:"佛手燉瘦肉＋清炒百合芹菜", dinner:"洋蔥炒蛋＋金桔蜂蜜飲＋蓮子粥" },
+            exercise: { principle:"群體運動，促進交流", chinese:"太極、歡喜舞", western:"羽毛球、有氧舞蹈、團隊球類", detail:"每週3-5次，增加人際互動，釋放壓力。" },
+            emotion:"多與人交流，旅行踏青，聽喜劇相聲，練習腹式呼吸放鬆法。",
+            routine:"規律作息，午後散步30分鐘，睡前避免思慮，可按摩脅肋。",
+            soup:{ name:"柴胡疏肝解鬱湯", recipe:"柴胡10g、白芍12g、香附10g、陳皮6g、瘦肉200g煲湯1小時。", effect:"疏肝理氣，解鬱除煩。" },
+            acupoints:[
+                { name:"太衝穴", location:"足背第一、二蹠骨間隙後方凹陷", method:"拇指從太衝推向行間，按揉5分鐘" },
+                { name:"內關穴", location:"手腕橫紋上2寸，兩肌腱之間", method:"拇指按壓配合深呼吸，每穴3分鐘" }
+            ],
+            therapies:"針刺太衝、逍遙散、音樂治療"
+        };
+        lib["特稟質"] = {
+            diet: { good:"靈芝、紅棗、山藥、防風、黃耆、白朮、糙米、蘋果", avoid:"海鮮、芒果、花生、酒精、添加劑", breakfast:"紅棗靈芝小米粥＋水煮蛋", lunch:"防風黃耆燉雞＋炒高麗菜", dinner:"山藥排骨湯＋清蒸南瓜" },
+            exercise: { principle:"溫和運動，避免過敏原環境", chinese:"八段錦、瑜伽", western:"室內游泳、健走、皮拉提斯", detail:"花粉季戴口罩，運動後立即沐浴更衣。" },
+            emotion:"減少壓力，避免焦慮誘發過敏，練習放鬆訓練及腹式呼吸。",
+            routine:"保持居住環境乾淨通風，早睡提升衛氣，定期清洗寢具。",
+            soup:{ name:"玉屏風散抗敏湯", recipe:"黃耆30g、白朮15g、防風10g、紅棗5枚、瘦肉200g燉1.5小時。", effect:"益氣固表，預防過敏。" },
+            acupoints:[
+                { name:"足三里", location:"膝眼下三寸，脛骨旁開一橫指", method:"按揉或艾灸每日5分鐘" },
+                { name:"關元穴", location:"臍下3寸", method:"艾灸10分鐘或按揉" }
+            ],
+            therapies:"三伏貼、艾灸、玉屏風散"
+        };
+        return lib[constitution] || lib["平和質"];
+    }
+
+    // ===================== 八、分頁調養指南 =====================
+    function buildTabs(constitution) {
+        const adv = getRichAdvice(constitution);
+        const tabPanel = document.getElementById('tabPanel');
+        const tabButtonsDiv = document.getElementById('tabButtons');
+        const tabContentsDiv = document.getElementById('tabContents');
+        tabPanel.style.display = 'block';
+        tabButtonsDiv.innerHTML = '';
+        tabContentsDiv.innerHTML = '';
+
+        const sections = [
+            { id: 'diet', name: '🍲 飲食建議', content: `
+                <div class="advice-card">
+                    <h3>🌾 個性化飲食調養（${constitution}）</h3>
+                    <div class="food-detail-grid">
+                        <div class="food-cat"><strong>✅ 適宜食材</strong><br>${adv.diet.good}</div>
+                        <div class="food-cat"><strong>❌ 少吃/忌口</strong><br>${adv.diet.avoid}</div>
+                    </div>
+                    <h4>🌅 早餐建議</h4><p>${adv.diet.breakfast}</p>
+                    <h4>🌞 午餐建議</h4><p>${adv.diet.lunch}</p>
+                    <h4>🌙 晚餐建議</h4><p>${adv.diet.dinner}</p>
+                    <h4>🍎 點心建議</h4><p>${adv.diet.snacks || '適量堅果、新鮮水果'}</p>
+                </div>
+            ` },
+            { id: 'exercise', name: '🏃 運動建議', content: `<div class="advice-card"><h3>🏋️ 運動方案</h3><p><strong>原則：</strong>${adv.exercise.principle}</p><p><strong>中式運動：</strong>${adv.exercise.chinese}</p><p><strong>西式運動：</strong>${adv.exercise.western}</p><p><strong>詳細頻率強度：</strong>${adv.exercise.detail}</p></div>` },
+            { id: 'emotion', name: '🧘 情志調攝', content: `<div class="advice-card"><h3>❤️ 心靈養護</h3><p>${adv.emotion}</p></div>` },
+            { id: 'routine', name: '⏰ 作息建議', content: `<div class="advice-card"><h3>🌙 起居規律</h3><p>${adv.routine}</p></div>` },
+            { id: 'soup', name: '🍵 中藥湯水', content: `<div class="advice-card"><h3>🥣 藥膳湯方</h3><p><strong>名稱：</strong>${adv.soup.name}<br><strong>做法：</strong>${adv.soup.recipe}<br><strong>功效：</strong>${adv.soup.effect}</p></div>` },
+            { id: 'acupoint', name: '📍 穴位保健', content: `<div class="advice-card"><h3>📌 穴位按摩</h3>${adv.acupoints.map(ap => `<div class="acupoint-item"><strong>${ap.name}</strong><br>📍 定位：${ap.location}<br>✋ 按摩方法：${ap.method}</div>`).join('')}</div>` },
+            { id: 'therapy', name: '🩺 中醫療法', content: `<div class="advice-card"><h3>🌿 建議中醫療法名稱</h3><p>${adv.therapies}</p></div>` }
+        ];
+
+        sections.forEach((sec, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
+            btn.textContent = sec.name;
+            btn.addEventListener('click', () => {
+                tabButtonsDiv.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                tabContentsDiv.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active-content'));
+                btn.classList.add('active');
+                const target = document.getElementById('content-' + sec.id);
+                if (target) target.classList.add('active-content');
+            });
+            tabButtonsDiv.appendChild(btn);
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'tab-content' + (idx === 0 ? 'active-content' : '');
+            contentDiv.id = 'content-' + sec.id;
+            contentDiv.innerHTML = sec.content;
+            tabContentsDiv.appendChild(contentDiv);
+        });
+    }
+
+    // ===================== 九、提交處理 =====================
+    document.getElementById('submitBtn').addEventListener('click', () => {
+        const answers = getAnswers();
+        if (!answers) return;
+        const result = scoreAll(answers);
+        renderResult(result);
+
+        let guideType = "平和質";
+        if (result.mainTypes.length > 0) {
+            if (result.mainTypes.includes("平和質")) {
+                guideType = "平和質";
+            } else {
+                guideType = result.mainTypes[0];
+            }
+        } else {
+            const maxScore = Math.max(...BIASED_NAMES.map(n => result.scores[n]));
+            guideType = BIASED_NAMES.find(n => result.scores[n] === maxScore) || "平和質";
+        }
+        buildTabs(guideType);
+
+        document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ===================== 十、初始化 =====================
+    renderQuestions();
+</script>
+</body>
+</html>
